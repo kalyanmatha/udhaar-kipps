@@ -1,33 +1,54 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Udhaar on Kipps — Guided Demo</title>
+<title>Udhaar — Guided Demo | ఉధార్</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Roboto,Arial,sans-serif;background:#fff;color:#111}
-header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid #e5e5e5}
-header img{width:44px;height:44px;border-radius:10px;background:#000}
-h1{font-size:20px;margin:0}.sub{color:#666;font-size:13px}
-.badge{margin-left:auto;background:#111;color:#fff;padding:6px 12px;border-radius:999px;font-size:12px}
-main{max-width:760px;margin:auto;padding:16px 20px}
-#caption{background:#111;color:#fff;border-radius:14px;padding:14px 18px;font-size:17px;line-height:1.45;min-height:56px}
-#step{color:#666;font-size:13px;margin:10px 2px}
-#chat{height:420px;overflow:auto;display:flex;flex-direction:column;gap:8px;border:1px solid #e5e5e5;border-radius:16px;padding:16px}
-.msg{max-width:85%;padding:10px 12px;border-radius:14px;white-space:pre-wrap;font-size:15px}
-.me{align-self:flex-end;background:#111;color:#fff}.bot{align-self:flex-start;background:#f3f3f3}
-.sys{align-self:center;color:#777;font-size:12px}
-.row{display:flex;gap:8px;margin-top:14px}
-button{background:#111;color:#fff;border:0;padding:12px 22px;border-radius:999px;cursor:pointer;font-size:15px}
-button.ghost{background:#fff;color:#111;border:1px solid #111}
-button:disabled{opacity:.4}
-.note{font-size:12px;color:#777;margin-top:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#202124;--muted:#5f6368;--line:#dadce0;--soft:#f8f9fa;--wa:#075e54;--wa-bg:#ece5dd;--wa-out:#dcf8c6}
+body{font-family:'Google Sans',Roboto,Arial,sans-serif;background:#fff;color:var(--ink)}
+header{display:flex;align-items:center;gap:14px;padding:16px 28px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:10;flex-wrap:wrap}
+.logo{width:46px;height:46px;border-radius:12px;background:#000;object-fit:cover;flex:none}
+.logo-fallback{width:46px;height:46px;border-radius:12px;background:#000;color:#fff;display:none;align-items:center;justify-content:center;font-size:24px;font-weight:700;flex:none}
+header h1{font-size:22px;font-weight:500}
+header h1 span{color:var(--muted);font-size:15px;font-weight:400}
+.badge{margin-left:auto;background:#111;color:#fff;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.04em}
+.dash-link{background:#fff;color:var(--ink);border:1px solid var(--ink);text-decoration:none;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600}
+main{max-width:760px;margin:auto;padding:24px 20px 60px}
+#caption{background:#111;color:#fff;border-radius:16px;padding:16px 20px;font-size:17px;line-height:1.5;min-height:58px;box-shadow:0 4px 12px rgba(60,64,67,.18)}
+#step{color:var(--muted);font-size:13px;margin:12px 2px}
+.phone{border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 4px 16px rgba(60,64,67,.12)}
+.phone-head{background:var(--wa);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:11px}
+.avatar{width:40px;height:40px;border-radius:50%;background:#000;color:#fff;font-weight:700;font-size:19px;display:flex;align-items:center;justify-content:center;flex:none}
+.phone-head h3{font-size:16px;font-weight:600}
+.phone-head p{font-size:12px;opacity:.85}
+#chat{height:420px;overflow-y:auto;padding:16px 14px;background:var(--wa-bg);display:flex;flex-direction:column;gap:8px}
+.msg{max-width:84%;padding:8px 12px;border-radius:10px;font-size:15px;line-height:1.45;white-space:pre-wrap;word-break:break-word;animation:pop .25s ease;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg.me{align-self:flex-end;background:var(--wa-out);border-top-right-radius:2px}
+.msg.bot{align-self:flex-start;background:#fff;border-top-left-radius:2px}
+.row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+button{background:#111;color:#fff;border:0;padding:12px 22px;border-radius:999px;cursor:pointer;font-size:15px;font-family:inherit;font-weight:500}
+button.ghost{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+.note{font-size:12.5px;color:var(--muted);margin-top:14px;line-height:1.6}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px;border-top:1px solid var(--line)}
+@media(max-width:640px){header{padding:14px 16px}main{padding:16px}}
 </style></head><body>
-<header><img src="/logo.png" alt="Udhaar logo">
-<div><h1>Udhaar on Kipps — Guided Demo</h1><div class="sub">Sri Sai Kirana Store · scripted sequence for recording</div></div>
-<span class="badge">SIMULATOR</span></header>
+<header>
+<img class="logo" src="/logo.png" alt="Udhaar logo" onerror="this.style.display='none';document.getElementById('logoFb').style.display='flex'">
+<div class="logo-fallback" id="logoFb">₹</div>
+<h1>Udhaar <span>ఉధార్ · Guided Demo</span></h1>
+<span class="badge">SIMULATOR</span>
+<a class="dash-link" href="/">Dashboard</a>
+</header>
 <main>
 <div id="caption">Press “Start demo” — each step shows its narration line here.</div>
 <div id="step"></div>
+<div class="phone">
+<div class="phone-head"><div class="avatar">₹</div>
+<div><h3>Udhaar Agent · ఉధార్</h3><p>Sri Sai Kirana Store — credit ledger assistant</p></div></div>
 <div id="chat"></div>
+</div>
 <div class="row">
 <button id="next">▶ Start demo</button>
 <button class="ghost" id="auto">Auto-run all</button>
@@ -38,6 +59,7 @@ The agent (“Udhaar”, Gemini) and Contacts CMS live in Kipps; no WhatsApp num
 so messages are shown here instead of sent. Ledger, parser, receipts, trust score and
 reminders are the real running code. Full narration script: DEMO-SCRIPT.md.</div>
 </main>
+<footer>Udhaar on Kipps · Kipps.AI Developer Hackathon Season 2 · Demo data — Sri Sai Kirana Store</footer>
 <script>
 const $=id=>document.getElementById(id);
 let receiptCode=null, i=0, busy=false;
