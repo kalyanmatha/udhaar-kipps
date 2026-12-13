@@ -1,0 +1,23 @@
+# Render Blueprint — Udhaar on Kipps (Kipps.AI Developer Hackathon Season 2)
+# One-click deploy: Render dashboard → New → Blueprint → pick this repo.
+# Free plan, no badge/watermark. NOTE: free instances cold-start after idle
+# (~50s) and the SQLite DB re-seeds demo data on restart — by design for demo.
+# This is a SEPARATE service from the frozen Rack It Up service (udhaar-ssqk).
+services:
+  - type: web
+    name: udhaar-kipps
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Optional: set in Render dashboard after generating in
+      # Kipps → Developers → Generate API Key. Unset = mock mode
+      # (contacts sync logged, WhatsApp messages queued, nothing sent).
+      # Never commit the real value to the repo.
+      - key: KIPPS_API_KEY
+        sync: false
+      - key: KIPPS_BASE_URL
+        value: https://backend.kipps.ai
