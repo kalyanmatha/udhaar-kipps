@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Udhaar on Kipps — Guided Demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Roboto,Arial,sans-serif;background:#fff;color:#111}
+header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid #e5e5e5}
+header img{width:44px;height:44px;border-radius:10px;background:#000}
+h1{font-size:20px;margin:0}.sub{color:#666;font-size:13px}
+.badge{margin-left:auto;background:#111;color:#fff;padding:6px 12px;border-radius:999px;font-size:12px}
+main{max-width:760px;margin:auto;padding:16px 20px}
+#caption{background:#111;color:#fff;border-radius:14px;padding:14px 18px;font-size:17px;line-height:1.45;min-height:56px}
+#step{color:#666;font-size:13px;margin:10px 2px}
+#chat{height:420px;overflow:auto;display:flex;flex-direction:column;gap:8px;border:1px solid #e5e5e5;border-radius:16px;padding:16px}
+.msg{max-width:85%;padding:10px 12px;border-radius:14px;white-space:pre-wrap;font-size:15px}
+.me{align-self:flex-end;background:#111;color:#fff}.bot{align-self:flex-start;background:#f3f3f3}
+.sys{align-self:center;color:#777;font-size:12px}
+.row{display:flex;gap:8px;margin-top:14px}
+button{background:#111;color:#fff;border:0;padding:12px 22px;border-radius:999px;cursor:pointer;font-size:15px}
+button.ghost{background:#fff;color:#111;border:1px solid #111}
+button:disabled{opacity:.4}
+.note{font-size:12px;color:#777;margin-top:12px}
+</style></head><body>
+<header><img src="/logo.png" alt="Udhaar logo">
+<div><h1>Udhaar on Kipps — Guided Demo</h1><div class="sub">Sri Sai Kirana Store · scripted sequence for recording</div></div>
+<span class="badge">SIMULATOR</span></header>
+<main>
+<div id="caption">Press “Start demo” — each step shows its narration line here.</div>
+<div id="step"></div>
+<div id="chat"></div>
+<div class="row">
+<button id="next">▶ Start demo</button>
+<button class="ghost" id="auto">Auto-run all</button>
+<button class="ghost" onclick="location.reload()">Reset view</button>
+</div>
+<div class="note">Honest label: this page is a simulator of the Kipps WhatsApp Agent conversation.
+The agent (“Udhaar”, Gemini) and Contacts CMS live in Kipps; no WhatsApp number is connected,
+so messages are shown here instead of sent. Ledger, parser, receipts, trust score and
+reminders are the real running code. Full narration script: DEMO-SCRIPT.md.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let receiptCode=null, i=0, busy=false;
+
+// Scripted sequence: voice entry → receipt confirm → trust → reminder → summary.
+// `send` may be a function so the receipt code from step 1 is reused live.
+const STEPS=[
+ {caption:'A shopkeeper just speaks in Telugu — “Ramesh ki 2 kg rice ichanu 180” — and the entry is saved.',
+  send:'Ramesh ki 2 kg rice ichanu 180', source:'voice', label:'🎙 Voice note (Telugu)'},
+ {caption:'Every credit issues a dispute-proof receipt. The customer confirms it with one reply.',
+  send:()=>'confirm '+receiptCode, label:'Customer confirms receipt'},
+ {caption:'Udhaar keeps a trust score per customer, from payments, promises and confirmations.',
+  send:'Ramesh trust entha?', label:'Trust score query'},
+ {caption:'When a customer promises a date, Udhaar notes it and queues a salary-day aware reminder with a UPI pay link.',
+  send:'Anil Monday ki istha', label:'Promise date → smart reminder'},
+ {caption:'And every week, the shop gets its summary on WhatsApp — credit, payments, outstanding.',
+  send:'ee vaaram summary', label:'Weekly summary'},
+ {caption:'Balance check is one message. That is Udhaar on Kipps: SAVE, ACTION, FOLLOW-UP — in the shopkeeper’s own language.',
+  send:'Ramesh total entha?', label:'Balance check'},
+];
+
+function bubble(text,cls){const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;
+  $('chat').appendChild(d);$('chat').scrollTop=1e9;}
+
+async function runStep(){
+  if(busy||i>=STEPS.length)return; busy=true;
+  const s=STEPS[i];
+  $('caption').textContent=s.caption;
+  $('step').textContent=`Step ${i+1} of ${STEPS.length} — ${s.label}`;
+  const text=typeof s.send==='function'?s.send():s.send;
+  bubble((s.source==='voice'?'🎙 ':'')+text,'me');
+  const out=await (await fetch('/api/message',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({text,source:s.source||'whatsapp'})})).json();
+  bubble(out.reply,'bot');
+  const m=out.reply.match(/Receipt #(\d{4})/); if(m)receiptCode=m[1];
+  i++; busy=false;
+  $('next').textContent=i>=STEPS.length?'✓ Demo complete':'▶ Next step';
+  $('next').disabled=i>=STEPS.length;
+}
+$('next').onclick=runStep;
+$('auto').onclick=async()=>{while(i<STEPS.length){await runStep();await new Promise(r=>setTimeout(r,2600));}};
+bubble('Namaste! Nenu Udhaar.','bot');
+</script></body></html>

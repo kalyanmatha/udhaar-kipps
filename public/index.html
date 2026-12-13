@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Udhaar on Kipps — Sri Sai Kirana Store</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Roboto,Arial,sans-serif;background:#fff;color:#111}
+header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid #e5e5e5}
+header img{width:44px;height:44px;border-radius:10px;background:#000}
+h1{font-size:20px;margin:0}.sub{color:#666;font-size:13px}
+.badge{margin-left:auto;background:#111;color:#fff;padding:6px 12px;border-radius:999px;font-size:12px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px 20px;max-width:1200px;margin:auto}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+.card{border:1px solid #e5e5e5;border-radius:16px;padding:16px}
+.card h2{margin:0 0 12px;font-size:16px}
+.cust{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0f0}
+.trust{font-size:12px;padding:2px 8px;border-radius:999px;background:#f0f0f0}
+.risky{background:#111;color:#fff}
+#chat{height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:85%;padding:10px 12px;border-radius:14px;white-space:pre-wrap;font-size:14px}
+.me{align-self:flex-end;background:#111;color:#fff}.bot{align-self:flex-start;background:#f3f3f3}
+.row{display:flex;gap:8px;margin-top:10px}
+input,textarea,select{flex:1;padding:11px;border:1px solid #ccc;border-radius:999px;font-size:14px}
+textarea{border-radius:14px}
+button{background:#111;color:#fff;border:0;padding:11px 18px;border-radius:999px;cursor:pointer}
+button.ghost{background:#fff;color:#111;border:1px solid #111}
+.note{font-size:12px;color:#777;margin-top:8px}
+pre{white-space:pre-wrap;background:#fafafa;border:1px solid #eee;border-radius:12px;padding:12px;font-size:13px}
+</style></head><body>
+<header><img src="/logo.png" alt="Udhaar logo">
+<div><h1>Udhaar on Kipps</h1><div class="sub">Sri Sai Kirana Store · WhatsApp credit ledger</div></div>
+<span class="badge" id="mode">Kipps: checking…</span></header>
+<main>
+<section class="card"><h2>Customers · trust score</h2><div id="customers">Loading…</div>
+<div class="note">Trust score from payments, promises kept/missed, overdue age, receipt confirmations. Synced to Kipps Contacts.</div></section>
+
+<section class="card"><h2>WhatsApp agent simulator</h2>
+<div id="chat"></div>
+<div class="row"><input id="text" placeholder='Ramesh ki 2 kg rice ichanu 180'>
+<button class="ghost" id="mic" title="Voice note">🎙 Voice</button>
+<button id="send">Send</button></div>
+<div class="note">Simulator — real channel is the Kipps WhatsApp Agent. Voice uses your browser speech-to-text (Telugu/English), then the same parser. Try: “ee vaaram summary”, “Ramesh trust entha?”, “confirm 4821”.</div></section>
+
+<section class="card"><h2>Weekly summary</h2><pre id="weekly">Loading…</pre>
+<button class="ghost" onclick="loadWeekly()">Refresh</button></section>
+
+<section class="card"><h2>Smart reminders (salary-day aware)</h2><div id="reminders">Loading…</div>
+<div class="row"><button onclick="sendDue()">Send due reminders via Kipps</button></div></section>
+
+<section class="card"><h2>Notebook import</h2>
+<div class="note">Photo of the paper notebook page goes here for side-by-side review; type/paste its lines, preview, then import. (OCR pre-fill: planned.)</div>
+<input type="file" accept="image/*" id="photo" style="border:0;padding:8px 0">
+<img id="photoPreview" style="max-width:100%;border-radius:12px;display:none">
+<textarea id="lines" rows="4" placeholder="Ramesh rice 5 kg 260&#10;Lakshmi oil 1 L 140"></textarea>
+<div class="row"><button class="ghost" onclick="previewLines()">Preview</button>
+<button onclick="importLines()">Import lines</button></div><pre id="preview"></pre></section>
+
+<section class="card"><h2>Festival campaign</h2>
+<input id="campName" placeholder="Sankranti offer" style="width:100%;margin-bottom:8px">
+<textarea id="campMsg" rows="3" placeholder="Namaste {name} garu, Sankranti special: ee vaaram credit meeda 5% discount!"></textarea>
+<div class="row"><select id="campAud"><option value="all">All customers</option>
+<option value="balance">With balance</option><option value="trusted">Trusted (65+)</option></select>
+<button onclick="campaign()">Send via Kipps</button></div><div class="note" id="campOut"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id), inr=n=>'₹'+Number(n).toLocaleString('en-IN');
+async function loadCustomers(){
+  const rows=await (await fetch('/api/customers')).json();
+  $('customers').innerHTML=rows.map(c=>`<div class="cust"><div><b>${c.name}</b>
+    <div class="sub">Limit ${inr(c.credit_limit)} · payday ${c.payday||'—'}${c.overdueDays>14?' · '+c.overdueDays+'d overdue':''}</div></div>
+    <div style="text-align:right"><b>${inr(c.balance)}</b><br>
+    <span class="trust ${c.trust.label==='Risky'?'risky':''}">Trust ${c.trust.score} · ${c.trust.label}</span></div></div>`).join('');
+}
+async function loadReminders(){
+  const rows=await (await fetch('/api/reminders')).json();
+  $('reminders').innerHTML=rows.length?rows.slice(0,8).map(r=>
+    `<div class="cust"><div><b>${r.name}</b><div class="sub">${r.reason}</div></div>
+     <div>${r.scheduled_for}<br><span class="trust">${r.status}</span></div></div>`).join(''):'No reminders queued yet — add a credit entry.';
+}
+async function loadWeekly(){$('weekly').textContent=(await (await fetch('/api/weekly-summary')).json()).text;}
+async function status(){const s=await (await fetch('/api/status')).json();
+  $('mode').textContent=s.kippsMock?'Kipps: MOCK mode':'Kipps: LIVE';}
+function bubble(text,cls){const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;
+  $('chat').appendChild(d);$('chat').scrollTop=1e9;}
+async function send(source){
+  const text=$('text').value.trim(); if(!text)return;
+  bubble(text,'me'); $('text').value='';
+  const out=await (await fetch('/api/message',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({text,source:source||'whatsapp'})})).json();
+  bubble(out.reply,'bot'); loadCustomers(); loadReminders(); loadWeekly();
+}
+$('send').onclick=()=>send();
+$('text').addEventListener('keydown',e=>{if(e.key==='Enter')send();});
+$('mic').onclick=()=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){bubble('Voice not supported in this browser — type the message instead.','bot');return;}
+  const rec=new SR(); rec.lang='te-IN'; rec.interimResults=false;
+  bubble('🎙 Listening… Telugu lo cheppandi','bot');
+  rec.onresult=e=>{$('text').value=e.results[0][0].transcript; send('voice');};
+  rec.onerror=()=>bubble('Voice ardham kaledu, malli try cheyandi.','bot');
+  rec.start();
+};
+$('photo').onchange=e=>{const f=e.target.files[0]; if(!f)return;
+  $('photoPreview').src=URL.createObjectURL(f); $('photoPreview').style.display='block';};
+async function previewLines(){
+  const lines=$('lines').value.split('\n');
+  const out=await (await fetch('/api/notebook/preview',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({lines})})).json();
+  $('preview').textContent=out.map(o=>`${o.line}  →  ${JSON.stringify(o.parsed)}`).join('\n');
+}
+async function importLines(){
+  const lines=$('lines').value.split('\n');
+  const out=await (await fetch('/api/notebook/import',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({lines})})).json();
+  $('preview').textContent=`Imported ${out.imported} lines.`; loadCustomers(); loadReminders();
+}
+async function sendDue(){
+  const out=await (await fetch('/api/reminders/send-due',{method:'POST'})).json();
+  alert(`Sent ${out.sent} reminders${out.mock?' (mock mode)':''}`); loadReminders();
+}
+async function campaign(){
+  const out=await (await fetch('/api/campaigns',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({name:$('campName').value,message:$('campMsg').value,audience:$('campAud').value})})).json();
+  $('campOut').textContent=out.error||`Campaign sent to ${out.recipients} customers${out.mock?' (mock mode)':''}.`;
+}
+bubble('Namaste! Nenu Udhaar. "Ramesh ki 2 kg rice ichanu 180" ani message cheyandi.','bot');
+status(); loadCustomers(); loadReminders(); loadWeekly();
+</script></body></html>
